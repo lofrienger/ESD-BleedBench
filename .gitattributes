@@ -1,0 +1,7 @@
+* text=auto eol=lf
+# Python's csv writer intentionally emits CRLF. Preserve exact bytes so the
+# committed files continue to match their generated SHA256 manifest.
+*.csv -text -diff
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf

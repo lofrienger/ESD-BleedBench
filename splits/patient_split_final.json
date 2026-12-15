@@ -1,0 +1,68 @@
+{
+  "schema_version": 2,
+  "protocol_version": "train_test_v2",
+  "split_strategy": "core+temporal-task coverage",
+  "split_search_seed": 42,
+  "split_sizes": {
+    "train": 18,
+    "test": 4
+  },
+  "score": 7.62077366603854,
+  "hard_features": [
+    "hemostasis::Active Hemostasis with Electrosurgical Knife/Forceps",
+    "hemostasis::Bleeding Assessment and Localization",
+    "hemostasis::Field Clearing and Exposure",
+    "hemostasis::Preventive Vessel Treatment",
+    "instrument::Electrosurgical Knife",
+    "instrument::Electrothermal Forceps",
+    "instrument::Endoscopic Clip",
+    "phase::Circumferential Incision",
+    "phase::Lesion Delineation",
+    "phase::Resection Bed Management",
+    "phase::Specimen Retrieval / Procedure Completion",
+    "phase::Submucosal Dissection",
+    "phase::Submucosal Injection",
+    "risk::High Bleeding Risk",
+    "risk::Low Bleeding Risk",
+    "temporal_task::bleeding_management_event_onset_prediction",
+    "temporal_task::bleeding_management_temporal_grounding",
+    "temporal_task::bleeding_risk_escalation_prediction",
+    "temporal_task::bleeding_risk_temporal_grounding",
+    "temporal_task::clip_bleeding_management_recognition",
+    "temporal_task::clip_bleeding_risk_assessment",
+    "temporal_task::clip_current_phase_recognition",
+    "temporal_task::instrument_appearance_prediction",
+    "temporal_task::instrument_temporal_grounding",
+    "temporal_task::phase_next_prediction",
+    "temporal_task::phase_transition_temporal_grounding"
+  ],
+  "temporal_source": "temporal_subset_final/temporal_subset_manifest.jsonl",
+  "patients": {
+    "train": [
+      "P1",
+      "P2",
+      "P4",
+      "P10",
+      "P11",
+      "P13",
+      "P14",
+      "P15",
+      "P17",
+      "P19",
+      "P23",
+      "P35",
+      "P37",
+      "P39",
+      "P44",
+      "P45",
+      "P46",
+      "P47"
+    ],
+    "test": [
+      "P12",
+      "P16",
+      "P18",
+      "P20"
+    ]
+  }
+}

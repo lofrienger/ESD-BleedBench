@@ -1,0 +1,74 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets and machine-local configuration
+.env
+.env.*
+*.pem
+*.key
+credentials*
+secrets*
+
+# Clinical media, generated datasets, and manifests containing row-level media
+data/raw/
+data/private/
+images/
+videos/
+annotations/
+excel*/
+swift_jsonl*/
+temporal_subset*/
+frame_manifest*.jsonl
+point_manifest*.jsonl
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+
+# Model weights, adapters, and training products
+models/
+checkpoints/
+adapters/
+wandb/
+runs/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+adapter_model*
+pytorch_model*.bin
+
+# Raw inference and private human-evaluation payloads
+outputs/
+**/predictions/
+**/responses/
+**/rater_packages/
+**/author_only/
+**/private/
+human_eval_packages/
+
+# Archives and bulk exports
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Results under results/ are intentionally versioned.
+

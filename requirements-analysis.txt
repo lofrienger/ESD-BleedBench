@@ -1,0 +1,2 @@
+# Frozen CPU analysis dependency used by the ren8 base environment.
+numpy==2.2.4
