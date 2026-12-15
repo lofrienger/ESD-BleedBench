@@ -1,5 +1,7 @@
 # ESD-BleedBench
 
+**[Project Homepage](https://lofrienger.github.io/ESD-BleedBench/)** | **[Release v1.0.0](https://github.com/lofrienger/ESD-BleedBench/releases/tag/v1.0.0)**
+
 Official code, locked evaluation suite, and summary benchmark tables for **"A Hierarchical Multimodal Dataset and Benchmark for Bleeding Management in Endoscopic Submucosal Dissection Videos"**.
 
 ---
