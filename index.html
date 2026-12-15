@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESD-BleedBench — Multimodal Bleeding-Management Benchmark in ESD Videos</title>
+  <meta name="description" content="A Hierarchical Multimodal Dataset and Benchmark for Bleeding Management in Endoscopic Submucosal Dissection Videos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1E293B;
+      --muted: #5B6773;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --teal: #2B7A84;
+      --teal-light: #E6F3F4;
+      --rose: #B85D67;
+      --rose-light: #F8ECEE;
+      --blue: #4A77A5;
+      --blue-light: #EAF1F8;
+      --amber: #C58536;
+      --radius: 12px;
+      --maxw: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--teal);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    /* Container & Sections */
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    section {
+      padding: 3.2rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 3.6rem 0 2.8rem;
+      background: linear-gradient(180deg, #F6FAFB 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: var(--teal-light);
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.15rem;
+    }
+    .hero h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+      line-height: 1.2;
+      font-weight: 600;
+      color: var(--ink);
+      max-width: 880px;
+      margin: 0 auto 1.15rem;
+      letter-spacing: -0.015em;
+    }
+    .authors {
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+    .authors sup { color: var(--teal); font-weight: 600; }
+    .affiliations {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.65rem;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: #22646C; transform: translateY(-1px); }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 2.3rem;
+      text-align: left;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--teal);
+      line-height: 1.2;
+      margin-bottom: 0.2rem;
+    }
+    .kpi-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .section-lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 780px;
+      margin-bottom: 1.6rem;
+    }
+
+    /* Abstract & Highlights */
+    .abstract-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--ink);
+      margin-bottom: 1.8rem;
+    }
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .finding-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.3rem;
+    }
+    .finding-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .tag-teal { background: var(--teal-light); color: var(--teal); }
+    .tag-rose { background: var(--rose-light); color: var(--rose); }
+    .tag-blue { background: var(--blue-light); color: var(--blue); }
+    .finding-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+    .finding-card p {
+      font-size: 0.89rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Figures */
+    .figure-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 1.4rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .figure-img-wrap {
+      padding: 1rem;
+      background: #FFFFFF;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .figure-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      background: rgba(30, 41, 59, 0.78);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .figure-caption {
+      padding: 1rem 1.35rem;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .figure-caption strong { color: var(--ink); }
+
+    /* Interactive Tabs & Tables */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.25rem;
+      margin-bottom: 1.2rem;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 0.68rem 0.9rem;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    thead th {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.highlight-row { background: #F1F8F9; font-weight: 600; }
+    tbody tr.surgeon-row { background: #FDF6F7; font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pill-zs { background: var(--surface); color: var(--muted); border: 1px solid var(--line-strong); }
+    .pill-lora { background: var(--teal-light); color: var(--teal); }
+    .pill-human { background: var(--rose-light); color: var(--rose); }
+    .table-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
+    .hidden { display: none; }
+
+    /* Code / BibTeX */
+    .code-box {
+      position: relative;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.8rem;
+      right: 0.8rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Data & Governance grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+    }
+    .info-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      color: var(--ink);
+    }
+    .info-card p {
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--teal); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #FFFFFF;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.5rem;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .findings-grid, .info-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">ESD-BleedBench</a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#results">Results</a>
+        <a href="#surgeons">Surgeon Study</a>
+        <a href="#failures">Failure Analysis</a>
+        <a href="#access">Data &amp; Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="badge">ESD-BleedBench &middot; Multimodal Surgical Benchmark</div>
+      <h1>A Hierarchical Multimodal Dataset and Benchmark for Bleeding Management in Endoscopic Submucosal Dissection Videos</h1>
+      <div class="authors">
+        An Wang<sup>1</sup>, Mengya Xu<sup>1</sup>, Rulin Zhou<sup>1</sup>, Clinical Collaborators<sup>2</sup>, Hongliang Ren<sup>1,*</sup>
+      </div>
+      <div class="affiliations">
+        <sup>1</sup>The Chinese University of Hong Kong, Hong Kong SAR, China &nbsp;&middot;&nbsp;
+        <sup>2</sup>Qilu Hospital of Shandong University, Jinan, Shandong, China
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/lofrienger/ESD-BleedBench" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          Code &amp; Evaluation (GitHub)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/lofrienger/ESD-BleedBench/releases/tag/v1.0.0" target="_blank" rel="noopener">Release v1.0.0</a>
+        <a class="btn btn-secondary" href="#results">Benchmark Leaderboard</a>
+        <a class="btn btn-secondary" href="#access">Controlled Data Access</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">22 Patients</div>
+          <div class="kpi-label">Patient-Disjoint Split</div>
+          <div class="kpi-sub">18 train / 4 held-out test (27 segments, 1 fps)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">52,846 QA</div>
+          <div class="kpi-label">Frozen Capped Export</div>
+          <div class="kpi-sub">43,371 train &amp; 9,475 test instances</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">16 Tasks</div>
+          <div class="kpi-label">5 Spatiotemporal Modalities</div>
+          <div class="kpi-sub">12 bleeding-management + 4 phase-context</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">8 MLLMs + 2 Surgeons</div>
+          <div class="kpi-label">Comprehensive Reference</div>
+          <div class="kpi-sub">Zero-shot, LoRA &amp; matched ESD-H200 study</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="overview">
+    <div class="container">
+      <h2>Abstract &amp; Key Findings</h2>
+      <div class="abstract-box">
+        Effective bleeding management during endoscopic submucosal dissection (ESD) demands coordinated recognition of bleeding risk, haemostatic actions, instruments, event timing and source location, whereas surgical-video benchmarks largely emphasise coarse procedural phase. We present a bleeding-management-centred hierarchical multimodal dataset and benchmark built from 1-frame-per-second complete ESD recordings of 22 patients. Under a patient-disjoint split and deterministic multi-variant prompt protocol, the frozen resource comprises 43,371 training and 9,475 test question&ndash;answer instances across 12 bleeding-management and four phase-context tasks spanning five spatiotemporal modalities. Across eight open multimodal large language models from six families, zero-shot stable-macro scores clustered near chance (0.233&ndash;0.337), driven by class collapse on proactive haemostatic actions. Controlled low-rank adaptation lifted Qwen2.5-VL-7B from 0.283 to 0.583 and Qwen3-VL-4B from 0.329 to 0.577, unlocking collapsed clinical classes. On a matched 200-item subset, senior and junior surgeons (0.602, 0.580) and adapted models (0.600, 0.577) achieved comparable aggregates through complementary task profiles.
+      </div>
+
+      <div class="findings-grid">
+        <div class="finding-card">
+          <span class="finding-tag tag-teal">Zero-Shot Bottleneck</span>
+          <h3>Near-Chance Zero-Shot Performance &amp; Class Collapse</h3>
+          <p>All eight open-weight MLLMs (3B&ndash;9B) clustered around the uniform-random baseline (0.297), exhibiting complete collapse (F1 = 0.00) on preventive vessel treatment and field clearing and exposure.</p>
+        </div>
+        <div class="finding-card">
+          <span class="finding-tag tag-teal">Domain Adaptation</span>
+          <h3>LoRA Unlocks Proactive Haemostasis Classes</h3>
+          <p>Controlled single-epoch LoRA raised stable-macro by +0.299 (Qwen2.5-VL-7B) and +0.248 (Qwen3-VL-4B) while reducing strict-format invalid outputs to near zero (0&ndash;1 / 9,475).</p>
+        </div>
+        <div class="finding-card">
+          <span class="finding-tag tag-rose">Human&ndash;Model Complementarity</span>
+          <h3>Comparable Aggregates, Distinct Clinical Profiles</h3>
+          <p>On ESD-H200, surgeons outperformed adapted models on procedural phase and instruments, whereas Qwen2.5-VL-7B LoRA scored higher on fine-grained haemostatic-workflow labels.</p>
+        </div>
+        <div class="finding-card">
+          <span class="finding-tag tag-blue">Methodological Rigour</span>
+          <h3>Patient-Level Resampling &amp; Frozen Protocol</h3>
+          <p>Every sample uses a deterministic hash-assigned prompt variant (<code>MD5(task|sample_id) mod 5</code>) and exhaustive 4<sup>4</sup> = 256 patient-cluster resampling for descriptive 95% intervals.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmark">
+    <div class="container">
+      <h2>Benchmark Overview &amp; 16-Task Taxonomy</h2>
+      <p class="section-lead">
+        Built from 1-fps complete ESD recordings, ESD-BleedBench evaluates four frame-level clinical dimensions alongside spatial bleeding-source localisation, 5-s clip context, exact-second temporal grounding and +5-s clinical anticipation.
+      </p>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/fig1_overview.png">
+          <img src="assets/fig1_overview.png" alt="Figure 1: Overview of ESD-BleedBench" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 1 &mdash; Overview of the bleeding-management-centred ESD dataset and benchmark.</strong>
+          <strong>a</strong>, Authentic test frames illustrating the four haemostatic-workflow categories and normalised bleeding-source localisation alongside concrete closed-set QA contracts.
+          <strong>b</strong>, Training and test support across all 16 tasks grouped by capability family, locked primary metrics and stacked per-patient test composition (P12, P16, P18, P20).
+          <strong>c</strong>, Patient-disjoint 18/4 cohort split, four-dimension clinical supervision and deterministic five-variant prompt protocol.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="container">
+      <h2>Benchmark Results: Zero-Shot Landscape &amp; Domain Adaptation</h2>
+      <p class="section-lead">
+        Interactive summary of frozen locked-metric evaluations on the complete 9,475-row held-out test set and the matched 200-item surgeon&ndash;model subset (ESD-H200).
+      </p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="full-test">Full Held-Out Test (9,475 rows)</button>
+        <button class="tab-btn" data-tab="esd-h200">Matched Surgeon Study (ESD-H200)</button>
+      </div>
+
+      <div id="tab-full-test" class="table-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model / Condition</th>
+                <th>Regime</th>
+                <th>Stable Macro</th>
+                <th>95% Patient-Cluster Interval</th>
+                <th>Invalid Outputs (/9,475)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>Qwen2.5-VL-7B-Instruct</td>
+                <td><span class="pill pill-lora">LoRA</span></td>
+                <td>0.583</td>
+                <td>0.506 &ndash; 0.633</td>
+                <td>1</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Qwen3-VL-4B-Instruct</td>
+                <td><span class="pill pill-lora">LoRA</span></td>
+                <td>0.577</td>
+                <td>0.486 &ndash; 0.646</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <td>InternVL3-8B-Instruct</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.337</td>
+                <td>0.284 &ndash; 0.367</td>
+                <td>134</td>
+              </tr>
+              <tr>
+                <td>Qwen3-VL-4B-Instruct</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.329</td>
+                <td>0.292 &ndash; 0.347</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>Qwen3-VL-8B-Instruct</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.326</td>
+                <td>0.302 &ndash; 0.336</td>
+                <td>37</td>
+              </tr>
+              <tr>
+                <td>MedGemma-4B-IT</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.314</td>
+                <td>0.249 &ndash; 0.365</td>
+                <td>66</td>
+              </tr>
+              <tr>
+                <td>LLaVA-OneVision-Qwen2-7B</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.303</td>
+                <td>0.240 &ndash; 0.331</td>
+                <td>0</td>
+              </tr>
+              <tr>
+                <td>Qwen2.5-VL-7B-Instruct</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.283</td>
+                <td>0.239 &ndash; 0.308</td>
+                <td>71</td>
+              </tr>
+              <tr>
+                <td>Qwen2.5-VL-3B-Instruct</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.261</td>
+                <td>0.203 &ndash; 0.284</td>
+                <td>116</td>
+              </tr>
+              <tr>
+                <td>GLM-4.1V-9B-Base</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.233</td>
+                <td>0.193 &ndash; 0.249</td>
+                <td>1,085</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Reference non-model baselines on the identical test set: uniform-random mean = 0.297 (1,000 fixed seeds); majority/constant = 0.215. Intervals are exhaustive descriptive 95% percentile intervals across all 4<sup>4</sup> = 256 ordered draws of four held-out test patients.
+        </p>
+      </div>
+
+      <div id="tab-esd-h200" class="table-panel hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Evaluator</th>
+                <th>Group</th>
+                <th>Frame Risk</th>
+                <th>Frame Phase</th>
+                <th>Frame Haem.</th>
+                <th>Instruments</th>
+                <th>Clip Risk</th>
+                <th>Clip Phase</th>
+                <th>Clip Haem.</th>
+                <th>Stable Macro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="surgeon-row">
+                <td>Senior Surgeon</td>
+                <td><span class="pill pill-human">Clinician</span></td>
+                <td>0.643</td>
+                <td>0.715</td>
+                <td>0.390</td>
+                <td>0.821</td>
+                <td>0.714</td>
+                <td>0.731</td>
+                <td>0.198</td>
+                <td>0.602</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Qwen2.5-VL-7B LoRA</td>
+                <td><span class="pill pill-lora">Adapted</span></td>
+                <td>0.607</td>
+                <td>0.519</td>
+                <td>0.547</td>
+                <td>0.732</td>
+                <td>0.714</td>
+                <td>0.520</td>
+                <td>0.560</td>
+                <td>0.600</td>
+              </tr>
+              <tr class="surgeon-row">
+                <td>Surgeon Mean</td>
+                <td><span class="pill pill-human">Clinician</span></td>
+                <td>0.625</td>
+                <td>0.723</td>
+                <td>0.389</td>
+                <td>0.779</td>
+                <td>0.696</td>
+                <td>0.685</td>
+                <td>0.238</td>
+                <td>0.591</td>
+              </tr>
+              <tr class="surgeon-row">
+                <td>Junior Surgeon</td>
+                <td><span class="pill pill-human">Clinician</span></td>
+                <td>0.607</td>
+                <td>0.730</td>
+                <td>0.389</td>
+                <td>0.737</td>
+                <td>0.679</td>
+                <td>0.639</td>
+                <td>0.278</td>
+                <td>0.580</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Qwen3-VL-4B LoRA</td>
+                <td><span class="pill pill-lora">Adapted</span></td>
+                <td>0.607</td>
+                <td>0.518</td>
+                <td>0.396</td>
+                <td>0.744</td>
+                <td>0.750</td>
+                <td>0.577</td>
+                <td>0.448</td>
+                <td>0.577</td>
+              </tr>
+              <tr>
+                <td>Qwen3-VL-4B ZS</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.679</td>
+                <td>0.087</td>
+                <td>0.241</td>
+                <td>0.312</td>
+                <td>0.714</td>
+                <td>0.200</td>
+                <td>0.200</td>
+                <td>0.348</td>
+              </tr>
+              <tr>
+                <td>Qwen2.5-VL-7B ZS</td>
+                <td><span class="pill pill-zs">Zero-shot</span></td>
+                <td>0.393</td>
+                <td>0.075</td>
+                <td>0.162</td>
+                <td>0.400</td>
+                <td>0.607</td>
+                <td>0.169</td>
+                <td>0.193</td>
+                <td>0.286</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          All evaluators were scored on the exact same 200 stratified items (50 per held-out patient, 40 per prompt variant, 544 unique images). Subset aggregates should not be compared directly against full-test aggregates.
+        </p>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/fig2_zeroshot.png">
+          <img src="assets/fig2_zeroshot.png" alt="Figure 2: Zero-shot capability landscape across eight open MLLMs" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 2 &mdash; Zero-shot capability landscape across eight open MLLM variants from six families.</strong>
+          <strong>a</strong>, Locked primary scores across all 16 tasks (outlined cells mark column-wise maxima).
+          <strong>b</strong>, Seven-task stable-macro estimates with descriptive 95% patient-cluster intervals relative to uniform-random (0.297) and majority (0.215) baselines.
+          <strong>c</strong>, Mean zero-shot performance stratified by the five capability families.
+          <strong>d</strong>, Strict-contract invalid response rates across 9,475 test rows per variant.
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/fig3_adaptation.png">
+          <img src="assets/fig3_adaptation.png" alt="Figure 3: Controlled LoRA adaptation and per-class F1 recovery" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 3 &mdash; Controlled domain adaptation resolves zero-shot class collapse across ESD tasks.</strong>
+          <strong>a</strong>, Paired LoRA-minus-zero-shot metric changes across all 16 tasks for Qwen2.5-VL-7B and Qwen3-VL-4B with descriptive 95% patient-cluster intervals.
+          <strong>b</strong>, Per-class F1 shifts on frame haemostasis (T03) and surgical instruments (T04), highlighting recovery from complete zero-shot collapse (F1 = 0.00).
+          <strong>c</strong>, Per-class F1 shifts across the six procedural-phase context classes (T02).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="surgeons">
+    <div class="container">
+      <h2>Matched Surgeon&ndash;Model Evaluation (ESD-H200)</h2>
+      <p class="section-lead">
+        One senior surgeon and one junior surgeon independently completed 200 blind stratified items via stand-alone offline packages concealing reference labels, patient IDs and model predictions.
+      </p>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/fig4_surgeons.png">
+          <img src="assets/fig4_surgeons.png" alt="Figure 4: Matched surgeon and model comparison on ESD-H200" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 4 &mdash; Matched evaluation of clinical surgeons and domain-adapted models on ESD-H200.</strong>
+          <strong>a</strong>, Stable-macro scores with descriptive 95% patient-cluster intervals and paired surgeon-minus-model differences.
+          <strong>b</strong>, Seven-task clinical profile heatmap revealing complementary strengths across procedural phase, instruments and haemostatic workflow.
+          <strong>c</strong>, Task-specific inter-surgeon concordance (exact agreement and Cohen&rsquo;s &kappa; / mean Jaccard).
+          <strong>d</strong>, Self-reported certainty versus exact accuracy and four-way reference-match overlap across all 200 items.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="failures">
+    <div class="container">
+      <h2>Confusion Anatomy, Clinical Cases &amp; Prompt Stability</h2>
+      <p class="section-lead">
+        Row-normalised confusion matrices and deterministic authentic test cases reveal how domain adaptation restores four-class haemostasis separation while highlighting residual transition-boundary ambiguity.
+      </p>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/fig5_failures.png">
+          <img src="assets/fig5_failures.png" alt="Figure 5: Confusion anatomy and authentic clinical cases" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Figure 5 &mdash; Quantitative confusion anatomy and real-frame behaviour across bleeding-management tasks.</strong>
+          <strong>a</strong>, Row-normalised frame-haemostasis confusion matrices (T03, n = 1,964) comparing Qwen2.5-VL-7B zero-shot, Qwen2.5-VL-7B LoRA and Qwen3-VL-4B LoRA.
+          <strong>b</strong>, Deterministic test frames showing unanimous correct classification of field clearing and exposure and a shared boundary error between preventive vessel treatment and active haemostasis.
+          <strong>c</strong>, Five-second temporal grounding clip for preventive vessel treatment onset.
+          <strong>d</strong>, Normalised bleeding-source localisation with 50-unit tolerance ellipse.
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="figure-img-wrap" data-lightbox="assets/supp_fig1_variants.png">
+          <img src="assets/supp_fig1_variants.png" alt="Supplementary Figure 1: Prompt-variant stability" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <div class="figure-caption">
+          <strong>Supplementary Fig. 1 &mdash; Internal consistency across the five frozen deterministic question variants (0&ndash;4).</strong>
+          Stable-macro profiles across deterministically assigned prompt variants for <strong>a</strong>, the controlled LoRA adaptation pairs and <strong>b</strong>, all eight zero-shot MLLM variants.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="access">
+    <div class="container">
+      <h2>Code, Controlled Data Access &amp; Citation</h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Open-Source Code &amp; Evaluation Suite</h3>
+          <p>
+            All core dataset-processing, deterministic-prompt, zero-shot inference, controlled LoRA fine-tuning, locked 16-task evaluation, patient-cluster bootstrap and ESD-H200 scoring scripts are publicly available at
+            <a href="https://github.com/lofrienger/ESD-BleedBench" target="_blank" rel="noopener" style="color: var(--teal); font-weight: 600;">github.com/lofrienger/ESD-BleedBench</a> (release <code>v1.0.0</code>, MIT Licence).
+          </p>
+        </div>
+        <div class="info-card">
+          <h3>Controlled-Access Clinical Data</h3>
+          <p>
+            To protect patient privacy and comply with institutional governance at Qilu Hospital of Shandong University (IRB approval <code>KYLL-2025-11-013-1</code>), de-identified benchmark frames, five-second clips and annotations are available to bona fide researchers upon reasonable scientific application and execution of an institutional data-use agreement.
+          </p>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <button class="copy-btn" id="copy-bib">Copy BibTeX</button>
+<pre id="bibtex">@article{wang2026esdbleedbench,
+  title   = {A Hierarchical Multimodal Dataset and Benchmark for Bleeding Management in Endoscopic Submucosal Dissection Videos},
+  author  = {Wang, An and Xu, Mengya and Zhou, Rulin and Ren, Hongliang},
+  year    = {2026},
+  note    = {Code and benchmark suite: https://github.com/lofrienger/ESD-BleedBench}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      ESD-BleedBench &middot; Hosted via GitHub Pages &middot;
+      <a href="https://github.com/lofrienger/ESD-BleedBench" target="_blank" rel="noopener">GitHub Repository</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="Zoomed figure preview" />
+  </div>
+
+  <script>
+    // Table tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.table-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+      });
+    });
+
+    // Lightbox zoom
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('[data-lightbox]').forEach(el => {
+      el.addEventListener('click', () => {
+        lbImg.src = el.dataset.lightbox;
+        lb.classList.add('open');
+        lb.setAttribute('aria-hidden', 'false');
+      });
+    });
+    const closeLb = () => {
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+      lbImg.src = '';
+    };
+    lb.addEventListener('click', closeLb);
+    document.getElementById('lightbox-close').addEventListener('click', closeLb);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+    // Copy BibTeX
+    document.getElementById('copy-bib').addEventListener('click', async function () {
+      const text = document.getElementById('bibtex').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.textContent = 'Copy BibTeX'; }, 1800);
+      } catch {
+        this.textContent = 'Select & copy';
+      }
+    });
+  </script>
+</body>
+</html>
