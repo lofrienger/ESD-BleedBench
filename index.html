@@ -536,7 +536,7 @@
         <div class="kpi-card">
           <div class="kpi-val">8 MLLMs + 2 Surgeons</div>
           <div class="kpi-label">Comprehensive Reference</div>
-          <div class="kpi-sub">Zero-shot, LoRA &amp; matched ESD-H200 study</div>
+          <div class="kpi-sub">Zero-shot, LoRA &amp; blinded ESD-H200 reader study</div>
         </div>
       </div>
     </div>
@@ -546,7 +546,7 @@
     <div class="container">
       <h2>Abstract &amp; Key Findings</h2>
       <div class="abstract-box">
-        Intraprocedural bleeding management during endoscopic submucosal dissection (ESD) requires integrated perception of bleeding risk, haemostatic manoeuvres, instruments, timing and bleeding-source localisation, whereas surgical-video benchmarks predominantly target coarse procedural phases. Here we introduce ESD-BleedBench, a hierarchical multimodal dataset and benchmark from complete ESD recordings of 22 patients. Using a patient-disjoint split and deterministic multi-variant prompts, it comprises 43,371 training and 9,475 test instances across 12 bleeding-management and four phase-context tasks spanning five spatiotemporal modalities. Across eight open-weight multimodal large language models from six families, zero-shot stable-macro performance remained near chance level (0.233&ndash;0.337; random baseline, 0.297) due to class collapse on proactive haemostatic actions. Controlled low-rank adaptation improved Qwen2.5-VL-7B (0.283 to 0.583) and Qwen3-VL-4B (0.329 to 0.577), restoring collapsed categories. On a matched 200-item subset, senior and junior surgeons (0.602, 0.580) and adapted models (0.600, 0.577) attained comparable aggregates with complementary profiles. These findings establish a reproducible baseline for haemostasis-focused surgical AI.
+        Intraprocedural bleeding management during endoscopic submucosal dissection (ESD) requires integrated perception of bleeding risk, haemostatic manoeuvres, instruments, timing and bleeding-source localisation, whereas surgical-video benchmarks predominantly target coarse procedural phases. Here we introduce ESD-BleedBench, a hierarchical multimodal dataset and benchmark from complete ESD recordings of 22 patients. Using a patient-disjoint split and deterministic multi-variant prompts, it comprises 43,371 training and 9,475 test instances across 12 bleeding-management and four phase-context tasks spanning five spatiotemporal modalities. Across eight open-weight multimodal large language models from six families, zero-shot stable-macro performance remained near chance level (0.233&ndash;0.337; random baseline, 0.297) due to class collapse on proactive haemostatic actions. Controlled low-rank adaptation improved Qwen2.5-VL-7B (0.283 to 0.583) and Qwen3-VL-4B (0.329 to 0.577), restoring collapsed categories. In a blinded 200-item reader study, senior and junior surgeons (0.602, 0.580) and adapted models (0.600, 0.577) attained comparable aggregates with complementary profiles. These findings establish a reproducible baseline for haemostasis-focused surgical AI.
       </div>
 
       <div class="findings-grid">
@@ -600,12 +600,12 @@
     <div class="container">
       <h2>Benchmark Results: Zero-Shot Landscape &amp; Domain Adaptation</h2>
       <p class="section-lead">
-        Interactive summary of frozen locked-metric evaluations on the complete 9,475-row held-out test set and the matched 200-item surgeon&ndash;model subset (ESD-H200).
+        Interactive summary of frozen locked-metric evaluations on the complete 9,475-row held-out test set and the blinded 200-item surgeon reader study (ESD-H200).
       </p>
 
       <div class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="full-test">Full Held-Out Test (9,475 rows)</button>
-        <button class="tab-btn" data-tab="esd-h200">Matched Surgeon Study (ESD-H200)</button>
+        <button class="tab-btn" data-tab="esd-h200">Blinded Surgeon Reader Study (ESD-H200)</button>
       </div>
 
       <div id="tab-full-test" class="table-panel">
@@ -840,18 +840,18 @@
 
   <section id="surgeons">
     <div class="container">
-      <h2>Matched Surgeon&ndash;Model Evaluation (ESD-H200)</h2>
+      <h2>Blinded Surgeon Reader Study (ESD-H200)</h2>
       <p class="section-lead">
         One senior surgeon and one junior surgeon independently completed 200 blind stratified items via stand-alone offline packages concealing reference labels, patient IDs and model predictions.
       </p>
 
       <div class="figure-card">
         <div class="figure-img-wrap" data-lightbox="assets/fig4_surgeons.png">
-          <img src="assets/fig4_surgeons.png" alt="Figure 4: Matched surgeon and model comparison on ESD-H200" loading="lazy" />
+          <img src="assets/fig4_surgeons.png" alt="Figure 4: Blinded surgeon reader study on ESD-H200" loading="lazy" />
           <span class="zoom-hint">Click to zoom</span>
         </div>
         <div class="figure-caption">
-          <strong>Figure 4 &mdash; Matched evaluation of clinical surgeons and domain-adapted models on ESD-H200.</strong>
+          <strong>Figure 4 &mdash; Blinded surgeon reader study comparing clinicians and domain-adapted models on ESD-H200.</strong>
           <strong>a</strong>, Stable-macro scores with descriptive 95% patient-cluster intervals and paired surgeon-minus-model differences.
           <strong>b</strong>, Seven-task clinical profile heatmap revealing complementary strengths across procedural phase, instruments and haemostatic workflow.
           <strong>c</strong>, Task-specific inter-surgeon concordance (exact agreement and Cohen&rsquo;s &kappa; / mean Jaccard).
